@@ -121,7 +121,7 @@ def update_user_weight(user_name: str):
 
     todays_date = date.today().strftime("%d-%m-%Y")
 
-    todays_date = (date.today() + timedelta(days=1)).strftime("%d-%m-%Y")
+    # todays_date = (date.today() + timedelta(days=1)).strftime("%d-%m-%Y")
 
     weight_is_valid, weight_in_pounds = fetch_and_validate_weight(user_name)
 
@@ -166,7 +166,7 @@ def update_user_weight(user_name: str):
 
                 pass
 
-            bmi_corrina = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_CORRINA ** 2) )
+            bmi_corrina = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_CORRINA ** 2), 2 )
 
             if stones is not None and pounds is not None:
 
@@ -191,36 +191,26 @@ def update_user_weight(user_name: str):
 
                 pass
 
-            bmi_stephen = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_STEPHEN ** 2) )
+            bmi_stephen = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_STEPHEN ** 2), 2 )
 
             if stones is not None and pounds is not None:
 
-                corrina[todays_date]["stones"] = stones
-                corrina[todays_date]["pounds"] = pounds
-                corrina[todays_date]["BMI"] = bmi_corrina
+                stephen[todays_date]["stones"] = stones
+                stephen[todays_date]["pounds"] = pounds
+                stephen[todays_date]["BMI"] = bmi_stephen
 
-                with open("corrina.json", "w") as file:
-                    json.dump(corrina, file, indent=4)
+                with open("stephen.json", "w") as file:
+                    json.dump(stephen, file, indent=4)
 
             else:
 
                 pass
 
-            stephen[todays_date]["stones"] = stones
-            stephen[todays_date]["pounds"] = pounds
-
-            with open("../Weight Recorder/stephen.json", "w") as file:
-                json.dump(stephen, file, indent=4)
-
-
     else:
 
         pass
 
-
-    else:
-
-        pass
+    return
 
 def verify_weight(weight):
 
