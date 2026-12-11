@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from datetime import date
+from datetime import date, timedelta
 import json
 from pathlib import Path
 
@@ -76,13 +76,23 @@ def fetch_and_validate_weight(name: str):
 
 def convert(weight_in_pounds: float| None):
 
-    POUNDS_PER_STONE = 14.0
+    stones = None
 
-    stones = int(weight_in_pounds / POUNDS_PER_STONE)
+    pounds = None
 
-    remainder_pounds = round(weight_in_pounds % POUNDS_PER_STONE)
+    if weight_in_pounds is not None:
 
-    pounds = round(remainder_pounds, 1)
+        POUNDS_PER_STONE = 14.0
+
+        stones = int(weight_in_pounds / POUNDS_PER_STONE)
+
+        remainder_pounds = round(weight_in_pounds % POUNDS_PER_STONE)
+
+        pounds = round(remainder_pounds, 1)
+
+    else:
+
+        pass
 
     return stones, pounds
 
@@ -99,7 +109,19 @@ def update_user_weight(user_name: str):
     :return:
     """
 
+    POUNDS_PER_KG = 2.2
+
+    METERS_PER_INCH = 0.0254
+
+    INCHES_PER_FOOT = 12
+
+    HEIGHT_STEPHEN = (5 * INCHES_PER_FOOT + 7) * METERS_PER_INCH
+
+    HEIGHT_CORRINA = (5 * INCHES_PER_FOOT + 3) * METERS_PER_INCH
+
     todays_date = date.today().strftime("%d-%m-%Y")
+
+    todays_date = (date.today() + timedelta(days=1)).strftime("%d-%m-%Y")
 
     weight_is_valid, weight_in_pounds = fetch_and_validate_weight(user_name)
 
@@ -130,39 +152,71 @@ def update_user_weight(user_name: str):
                 print("Try again...")
                 print()
 
-    stones, pounds = convert(weight_in_pounds)
+    if weight_in_pounds is not None:
 
-    if user_name == "Corrina":
+        stones, pounds = convert(weight_in_pounds)
 
-        if todays_date not in corrina:
+        if user_name == "Corrina":
 
-            corrina[todays_date] = {}
+            if todays_date not in corrina:
 
-        else:
+                corrina[todays_date] = {}
 
-            pass
+            else:
 
-        corrina[todays_date]["stones"] = stones
-        corrina[todays_date]["pounds"] = pounds
+                pass
 
-        with open("corrina.json", "w") as file:
-            json.dump(corrina, file, indent=4)
+            bmi_corrina = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_CORRINA ** 2) )
 
-    elif user_name == "Stephen":
+            if stones is not None and pounds is not None:
 
-        if todays_date not in stephen:
+                corrina[todays_date]["stones"] = stones
+                corrina[todays_date]["pounds"] = pounds
+                corrina[todays_date]["BMI"] = bmi_corrina
 
-            stephen[todays_date] = {}
+                with open("corrina.json", "w") as file:
+                    json.dump(corrina, file, indent=4)
 
-        else:
+            else:
 
-            pass
+                pass
 
-        stephen[todays_date]["stones"] = stones
-        stephen[todays_date]["pounds"] = pounds
+        elif user_name == "Stephen":
 
-        with open("../Weight Recorder/stephen.json", "w") as file:
-            json.dump(stephen, file, indent=4)
+            if todays_date not in stephen:
+
+                stephen[todays_date] = {}
+
+            else:
+
+                pass
+
+            bmi_stephen = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_STEPHEN ** 2) )
+
+            if stones is not None and pounds is not None:
+
+                corrina[todays_date]["stones"] = stones
+                corrina[todays_date]["pounds"] = pounds
+                corrina[todays_date]["BMI"] = bmi_corrina
+
+                with open("corrina.json", "w") as file:
+                    json.dump(corrina, file, indent=4)
+
+            else:
+
+                pass
+
+            stephen[todays_date]["stones"] = stones
+            stephen[todays_date]["pounds"] = pounds
+
+            with open("../Weight Recorder/stephen.json", "w") as file:
+                json.dump(stephen, file, indent=4)
+
+
+    else:
+
+        pass
+
 
     else:
 
@@ -192,14 +246,14 @@ print("#                                                  #")
 print("####################################################")
 print()
 
-corrina: dict[str, dict[str, int]] = {}
-stephen: dict[str, dict[str, int]] = {}
+corrina: dict[str, dict[str, int | float]] = {}
+stephen: dict[str, dict[str, int | float]] = {}
 
 initialize()
 
 update_user_weight("Corrina")
 
-# update_user_weight("Stephen")
+update_user_weight("Stephen")
 
 
 
