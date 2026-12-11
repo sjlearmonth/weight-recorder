@@ -47,6 +47,7 @@ def fetch_and_validate_weight(name: str):
 
     weight_in_pounds = None
 
+    print()
     weight_str = input(f"Please enter {name}'s weight in pounds: ")
 
     # Check that the weight input is a float
@@ -109,20 +110,6 @@ def update_user_weight(user_name: str):
     :return:
     """
 
-    POUNDS_PER_KG = 2.2
-
-    METERS_PER_INCH = 0.0254
-
-    INCHES_PER_FOOT = 12
-
-    HEIGHT_STEPHEN = (5 * INCHES_PER_FOOT + 7) * METERS_PER_INCH
-
-    HEIGHT_CORRINA = (5 * INCHES_PER_FOOT + 3) * METERS_PER_INCH
-
-    todays_date = date.today().strftime("%d-%m-%Y")
-
-    # todays_date = (date.today() + timedelta(days=1)).strftime("%d-%m-%Y")
-
     weight_is_valid, weight_in_pounds = fetch_and_validate_weight(user_name)
 
     weight_is_not_valid = not weight_is_valid
@@ -150,61 +137,53 @@ def update_user_weight(user_name: str):
                 weight_is_not_valid = True
 
                 print("Try again...")
-                print()
 
     if weight_in_pounds is not None:
 
-        stones, pounds = convert(weight_in_pounds)
+        update_weight_and_bmi_record(user_name, weight_in_pounds)
 
-        if user_name == "Corrina":
+    else:
 
-            if todays_date not in corrina:
+        pass
 
-                corrina[todays_date] = {}
+    return
 
-            else:
+def update_weight_and_bmi_record(name: str, weight_pounds: float):
 
-                pass
+    POUNDS_PER_KG = 2.2
 
-            bmi_corrina = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_CORRINA ** 2), 2 )
+    METERS_PER_INCH = 0.0254
 
-            if stones is not None and pounds is not None:
+    INCHES_PER_FOOT = 12
 
-                corrina[todays_date]["stones"] = stones
-                corrina[todays_date]["pounds"] = pounds
-                corrina[todays_date]["BMI"] = bmi_corrina
+    HEIGHT_STEPHEN = (5 * INCHES_PER_FOOT + 7) * METERS_PER_INCH
 
-                with open("corrina.json", "w") as file:
-                    json.dump(corrina, file, indent=4)
+    HEIGHT_CORRINA = (5 * INCHES_PER_FOOT + 3) * METERS_PER_INCH
 
-            else:
+    todays_date = date.today().strftime("%d-%m-%Y")
 
-                pass
+    todays_date = (date.today() + timedelta(days=2)).strftime("%d-%m-%Y")
 
-        elif user_name == "Stephen":
+    if todays_date not in globals()[name.lower()]:
 
-            if todays_date not in stephen:
+        globals()[name.lower()][todays_date] = {}
 
-                stephen[todays_date] = {}
+    else:
 
-            else:
+        pass
 
-                pass
+    bmi = round(weight_pounds / (POUNDS_PER_KG * locals()[f"HEIGHT_{name.upper()}"] ** 2), 2)
 
-            bmi_stephen = round( weight_in_pounds / ( POUNDS_PER_KG * HEIGHT_STEPHEN ** 2), 2 )
+    stones, pounds = convert(weight_pounds)
 
-            if stones is not None and pounds is not None:
+    if stones is not None and pounds is not None:
 
-                stephen[todays_date]["stones"] = stones
-                stephen[todays_date]["pounds"] = pounds
-                stephen[todays_date]["BMI"] = bmi_stephen
+        globals()[name.lower()][todays_date]["stones"] = stones
+        globals()[name.lower()][todays_date]["pounds"] = pounds
+        globals()[name.lower()][todays_date]["BMI"] = bmi
 
-                with open("stephen.json", "w") as file:
-                    json.dump(stephen, file, indent=4)
-
-            else:
-
-                pass
+        with open(f"{name.lower()}.json", "w") as file:
+            json.dump(globals()[name.lower()], file, indent=4)
 
     else:
 
@@ -217,8 +196,6 @@ def verify_weight(weight):
     stones, pounds = convert(weight)
 
     print(f"A valid weight of {stones}st {pounds}lbs has been entered.")
-
-    weight_is_verified = False
 
     verify_answer = input(f"Is this weight correctly entered (Y/N): ")
 
